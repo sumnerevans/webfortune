@@ -4,10 +4,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    templ = {
-      url = "github:a-h/templ/v0.3.1100";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
@@ -15,7 +11,6 @@
       self,
       nixpkgs,
       flake-parts,
-      templ,
     }:
     (flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [ "x86_64-linux" ];
@@ -27,11 +22,6 @@
           ...
         }:
         {
-          _module.args.pkgs = import inputs.nixpkgs {
-            inherit system;
-            overlays = [ (final: prev: { inherit (templ.packages.${system}) templ; }) ];
-          };
-
           packages = rec {
             default = webfortune;
             webfortune = pkgs.buildGoModule {
@@ -41,7 +31,7 @@
               vendorHash = "sha256-mjvfoNv1cHxMBrdfcMoatps9pppbtwB8J+iNUgKmXGI=";
 
               preBuild = ''
-                ${pkgs.templ}/bin/templ generate
+                ${pkgs.go}/bin/go tool templ generate
               '';
             };
           };
@@ -51,7 +41,6 @@
               gopls
               gotools
               pre-commit
-              pkgs.templ
             ];
           };
         };
